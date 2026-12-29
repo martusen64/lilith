@@ -72,6 +72,10 @@
 #include <wlr/types/wlr_tablet_v2.h>
 
 #include "util.h"
+/* wlroots 0.20 no longer pulls in the generated xdg-shell server header
+ * (only <wayland-protocols/xdg-shell-enum.h>), so the *_SINCE_VERSION
+ * macros used below and in client.h must come from our own copy. */
+#include "xdg-shell-protocol.h"
 
 #define MAX(A, B)               ((A) > (B) ? (A) : (B))
 #define MIN(A, B)               ((A) < (B) ? (A) : (B))
@@ -4642,14 +4646,15 @@ void
 xwaylandready(struct wl_listener *listener, void *data)
 {
 	struct wlr_xcursor *xcursor;
+	struct wlr_xcursor_image *image;
 
 	wlr_xwayland_set_seat(xwayland, seat);
 
-	if ((xcursor = wlr_xcursor_manager_get_xcursor(cursor_mgr, "default", 1)))
-		wlr_xwayland_set_cursor(xwayland,
-				xcursor->images[0]->buffer, xcursor->images[0]->width * 4,
-				xcursor->images[0]->width, xcursor->images[0]->height,
-				xcursor->images[0]->hotspot_x, xcursor->images[0]->hotspot_y);
+	if ((xcursor = wlr_xcursor_manager_get_xcursor(cursor_mgr, "default", 1))) {
+		image = xcursor->images[0];
+		wlr_xwayland_set_cursor(xwayland, wlr_xcursor_image_get_buffer(image),
+				image->hotspot_x, image->hotspot_y);
+	}
 }
 #endif
 

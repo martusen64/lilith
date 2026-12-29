@@ -41,7 +41,7 @@ and contributes fixes back here.
 arch/artix package names, adjust for your distro:
 
 ```
-base-devel wlroots0.19 libinput libxkbcommon libdrm fcft pixman
+base-devel wlroots0.20 libinput libxkbcommon libdrm fcft pixman
 xorg-server-xwayland xcb-util-wm
 ```
 
